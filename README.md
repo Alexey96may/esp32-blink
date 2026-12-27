@@ -1,4 +1,4 @@
-# ESP32 Blink Lab (`esp32-blink-lab`)
+# ESP32 Blink (`esp32-blink`)
 
 An ESP-IDF (C17) lab project with multiple LED-blink variants using atomic `GPIO_OUT_W1TS_REG` / `GPIO_OUT_W1TC_REG` register writes.
 
