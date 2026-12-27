@@ -1,0 +1,37 @@
+# Автоопределение текста и нормализация в LF в репозитории
+* text=auto eol=lf
+
+# C / C++ исходники, варианты и заголовки ESP-IDF
+*.c    text eol=lf
+*.h    text eol=lf
+*.cpp  text eol=lf
+*.hpp  text eol=lf
+
+# Сборка, конфиги и документация
+CMakeLists.txt text eol=lf
+*.cmake        text eol=lf
+*.md           text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+*.json         text eol=lf
+
+# Shell-скрипты (в Termux и на ПК — строго LF, иначе сломается интерпретатор)
+*.sh   text eol=lf
+
+# Windows-скрипты (если появятся в проекте — CRLF)
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Бинарники и образы (не трогать переводы строк и не делать текстовый diff)
+*.bin  binary
+*.elf  binary
+*.a    binary
+*.o    binary
+*.obj  binary
+*.hex  binary
+*.map  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+

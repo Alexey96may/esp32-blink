@@ -1,0 +1,22 @@
+# ESP-IDF build artifacts & ninja graph
+build/
+sdkconfig.old
+dependencies.lock
+managed_components/
+
+# Editor / clangd / Termux sync artifacts
+.cache/
+.clangd
+compile_commands.json
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+
+# OS & archive junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
