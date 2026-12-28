@@ -3,5 +3,6 @@
     "editor.unicodeHighlight.ambiguousCharacters": true,
     "editor.unicodeHighlight.includeComments": false,
     "idf.currentSetup": "C:\\esp\\v6.1.1\\esp-idf",
-    "idf.port": "COM10"
+    "idf.port": "COM10",
+    "idf.flashType": "JTAG"
 }

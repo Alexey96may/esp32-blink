@@ -1,48 +1,65 @@
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
+
+#include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "driver/gpio.h"
 #include "soc/gpio_reg.h"
 
-#define LED1_GPIO 4
-#define LED2_GPIO 5
-#define LED3_GPIO 18
+#define PIN_RED    18U
+#define PIN_YELLOW 5U
+#define PIN_GREEN  4U
 
-void app_main(void)
-{
-    const uint8_t pins[] = { LED1_GPIO, LED2_GPIO, LED3_GPIO };
-    const size_t count = sizeof(pins) / sizeof(pins[0]);
+#define PIN_MASK(pin) (UINT32_C(1) << (pin))
 
-    uint32_t masks[3] = { 0 };
-    uint64_t pin_bit_mask = 0;
-    uint32_t all_masks = 0;
+typedef struct {
+    uint32_t mask;
+    uint32_t hold_ms;
+} traffic_phase_t;
 
-    for (size_t i = 0; i < count; i++) {
-        masks[i] = (1u << pins[i]);
-        pin_bit_mask |= (1ULL << pins[i]);
-        all_masks |= masks[i];
-    }
+static uint32_t pins_all_mask(void) {
+    return PIN_MASK(PIN_RED) | PIN_MASK(PIN_YELLOW) | PIN_MASK(PIN_GREEN);
+}
 
-    gpio_config_t io_conf = {
-        .pin_bit_mask = pin_bit_mask,
+static void leds_init(uint32_t all_mask) {
+    const gpio_config_t cfg = {
+        .pin_bit_mask = all_mask,
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE,
     };
-    ESP_ERROR_CHECK(gpio_config(&io_conf));
+    (void)gpio_config(&cfg);
+    REG_WRITE(GPIO_OUT_W1TC_REG, all_mask);
+}
 
-    REG_WRITE(GPIO_OUT_W1TC_REG, all_masks);
+static void traffic_apply_phase(uint32_t all_mask, uint32_t active_mask) {
+    const uint32_t clear_mask = all_mask & ~active_mask;
+    if (clear_mask != 0U) {
+        REG_WRITE(GPIO_OUT_W1TC_REG, clear_mask);
+    }
+    if (active_mask != 0U) {
+        REG_WRITE(GPIO_OUT_W1TS_REG, active_mask);
+    }
+}
 
-    size_t current = 0;
+void app_main(void) {
+    const uint32_t all_mask = pins_all_mask();
+    leds_init(all_mask);
+
+    const traffic_phase_t phases[] = {
+        {.mask = PIN_MASK(PIN_RED),                        .hold_ms = 12000U},
+        {.mask = PIN_MASK(PIN_RED) | PIN_MASK(PIN_YELLOW), .hold_ms = 2500U},
+        {.mask = PIN_MASK(PIN_GREEN),                      .hold_ms = 15000U},
+        {.mask = PIN_MASK(PIN_YELLOW),                     .hold_ms = 3000U},
+    };
+    const size_t phase_count = sizeof(phases) / sizeof(phases[0]);
+    size_t idx = 0U;
+
     while (1) {
-        size_t prev = (current + count - 1) % count;
-
-        REG_WRITE(GPIO_OUT_W1TC_REG, masks[prev]);
-        REG_WRITE(GPIO_OUT_W1TS_REG, masks[current]);
-
-        current = (current + 1) % count;
-        vTaskDelay(pdMS_TO_TICKS(300));
+        const traffic_phase_t phase = phases[idx];
+        traffic_apply_phase(all_mask, phase.mask);
+        vTaskDelay(pdMS_TO_TICKS(phase.hold_ms));
+        idx = (idx + 1U) % phase_count;
     }
 }
