@@ -105,9 +105,9 @@ void app_main(void) {
         },
         {
             .mask = PIN_MASK(PIN_RED) | PIN_MASK(PIN_YELLOW),
-            .fade_mask = 0U,
+            .fade_mask = PIN_MASK(PIN_RED) | PIN_MASK(PIN_YELLOW),
             .hold_ms = 2500U,
-            .fade_ms = 0U,
+            .fade_ms = LEDC_FADE_MS,
         },
         {
             .mask = PIN_MASK(PIN_GREEN),
